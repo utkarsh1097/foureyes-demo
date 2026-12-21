@@ -25,6 +25,12 @@ class PricingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             pricing.apply_discount(100.0, 150.0)
 
+    def test_calculate_order_total_basic(self) -> None:
+        self.assertEqual(
+            pricing.calculate_order_total([40.0, 60.0], discount_pct=10.0, tax_rate_pct=10.0),
+            99.0,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
