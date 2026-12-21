@@ -9,3 +9,7 @@ def apply_tax(subtotal: float, tax_rate_pct: float) -> float:
     if not (0.0 <= tax_rate_pct <= 100.0):
         raise ValueError("tax_rate_pct must be between 0 and 100")
     return round(subtotal * (1.0 + tax_rate_pct / 100.0), 2)
+
+
+def apply_discount(price: float, discount_pct: float) -> float:
+    return round(price * (1.0 - discount_pct / 100.0), 2)
