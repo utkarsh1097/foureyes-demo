@@ -31,6 +31,40 @@ class PricingTests(unittest.TestCase):
             99.0,
         )
 
+    def test_calculate_order_total_empty_cart(self) -> None:
+        self.assertEqual(pricing.calculate_order_total([]), 0.0)
+
+    def test_calculate_order_total_rejects_negative_item(self) -> None:
+        # Regression: a negative item used to pass when the subtotal stayed positive.
+        with self.assertRaises(ValueError):
+            pricing.calculate_order_total([100.0, -40.0])
+
+    def test_calculate_order_total_rejects_non_finite_item(self) -> None:
+        # Regression: nan and inf used to pass the "< 0" check.
+        for bad in (float("nan"), float("inf"), float("-inf")):
+            with self.assertRaises(ValueError):
+                pricing.calculate_order_total([100.0, bad])
+
+    def test_calculate_order_total_rejects_out_of_range_rates(self) -> None:
+        for pct in (-1.0, 101.0):
+            with self.assertRaises(ValueError):
+                pricing.calculate_order_total([10.0], discount_pct=pct)
+            with self.assertRaises(ValueError):
+                pricing.calculate_order_total([10.0], tax_rate_pct=pct)
+
+    def test_calculate_order_total_rounds_sequentially(self) -> None:
+        # Documents the rounding convention: round after discount, then after tax.
+        self.assertEqual(
+            pricing.calculate_order_total([1.04], discount_pct=15.0, tax_rate_pct=8.25),
+            0.95,
+        )
+
+    def test_helpers_reject_non_finite_amounts(self) -> None:
+        with self.assertRaises(ValueError):
+            pricing.apply_discount(float("nan"), 10.0)
+        with self.assertRaises(ValueError):
+            pricing.apply_tax(float("inf"), 10.0)
+
 
 if __name__ == "__main__":
     unittest.main()
